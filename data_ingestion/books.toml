@@ -1,0 +1,44 @@
+# The books Nori learns from. To add one, copy a block and change the details.
+# Files ending in .pdf are downloaded by hand. Files ending in .md are books that
+# only exist as websites: read_website.py saves those.
+# Only add books whose license allows reuse, and always credit the author.
+
+[[book]]
+id = "singh-neurobiology"
+file = "Introduction_to_Neurobiology.pdf"
+title = "Introduction to Neurobiology"
+author = "Avinash Singh"
+license = "CC BY-NC-SA 4.0"
+url = "https://opentext.uoregon.edu/neurobiology/"
+
+[[book]]
+id = "leclair-preclinical"
+file = "Neuroscience_for_Pre-Clinical_Students.pdf"
+title = "Neuroscience for Pre-Clinical Students"
+author = "Renée J. LeClair"
+license = "CC BY-NC-SA 4.0"
+url = "https://doi.org/10.21061/neuroscience"
+
+[[book]]
+id = "hutchins-neuroscience"
+file = "On_Becoming_a_Neuroscientist.md"
+title = "On Becoming a Neuroscientist"
+author = "Jim Hutchins"
+license = "CC BY-SA 4.0"
+url = "https://colorado.pressbooks.pub/neuroscience/"
+
+[[book]]
+id = "quock-drugs"
+file = "Drugs_and_Behavior.md"
+title = "Drugs and Behavior"
+author = "Raymond Quock"
+license = "CC BY-NC-SA 4.0"
+url = "https://wsu.pressbooks.pub/biopsychological-effects-alcohol-drugs/"
+
+[[book]]
+id = "hove-biological-psychology"
+file = "Biological_Psychology.pdf"
+title = "Biological Psychology (1st edition)"
+author = "Michael J. Hove and Steven A. Martinez"
+license = "CC BY-NC-SA 4.0"
+url = "https://rotel.pressbooks.pub/biologicalpsychology1/"

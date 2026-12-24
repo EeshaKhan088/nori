@@ -1,0 +1,16 @@
+# Files listed here never go to GitHub.
+
+# Secrets
+.env
+
+# The books: big files, and not ours to republish
+books/*
+!books/README.md
+
+# Made automatically by Python, VS Code and the Mac
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.vscode/
+.DS_Store
