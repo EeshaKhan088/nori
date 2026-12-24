@@ -37,54 +37,56 @@ def read_book(path):
     ]
 
 
+def make_book_card(book):
+    """The book's details, stored once. Its passages point here with book_id."""
+    return {"_id": book["id"], **{key: book[key] for key in ("title", "author", "license", "url")}}
+
+
 def make_passages(book):
-    """Read one book and label every passage with where it came from."""
+    """Read one book and label every passage with its book's id."""
     passages = [
-        {
-            "_id": f"{book['id']}/{number}",
-            "book": book["id"],
-            "title": book["title"],
-            "author": book["author"],
-            "license": book["license"],
-            "url": book["url"],
-            **piece,
-        }
+        {"_id": f"{book['id']}/{number}", "book_id": book["id"], **piece}
         for number, piece in enumerate(read_book(BOOKS / book["file"]))
     ]
     for passage in passages:
-        passage["fingerprint"] = fingerprint(passage)
+        passage["fingerprint"] = fingerprint(book["title"], passage)
     return passages
 
 
-def fingerprint(passage):
+def fingerprint(title, passage):
     """A short code that changes if the passage, or the way we embed it, does."""
-    parts = [passage, config.EMBED_MODEL, config.EMBED_SIZE]
+    parts = [title, passage, config.EMBED_MODEL, config.EMBED_SIZE]
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def add_embedding(bedrock, passage):
+def add_embedding(bedrock, title, passage):
     # The title goes in too, so its words count when we search.
-    numbers = search.embed(bedrock, f"{passage['title']}\n{passage['text']}")
+    numbers = search.embed(bedrock, f"{title}\n{passage['text']}")
     # A compact format: 4 bytes a number instead of about 11.
     return {**passage, "embedding": Binary.from_vector(numbers, BinaryVectorDtype.FLOAT32)}
 
 
-def store_book(bedrock, collection, book, passages):
+def store_book(bedrock, database, book, passages):
     """Send only what's new, then remove passages this book no longer has."""
+    # The book goes first, so a passage never points to a book that isn't there.
+    card = make_book_card(book)
+    database[config.BOOKS].replace_one({"_id": card["_id"]}, card, upsert=True)
+
+    collection = database[config.PASSAGES]
     stored = {
         row["_id"]: row.get("fingerprint")
-        for row in collection.find({"book": book["id"]}, {"fingerprint": 1})
+        for row in collection.find({"book_id": book["id"]}, {"fingerprint": 1})
     }
     new = [p for p in passages if stored.get(p["_id"]) != p["fingerprint"]]
     print(f"   {len(new)} new or changed passages to send")
 
     with ThreadPoolExecutor(4) as pool:
         for start in range(0, len(new), BATCH):
-            used = collection.database.command("dbStats", scale=1_000_000)
+            used = database.command("dbStats", scale=1_000_000)
             if used["dataSize"] + used["indexSize"] > SPACE_LIMIT:
                 raise SystemExit("MongoDB's free space is nearly full, so I stopped.")
             group = new[start : start + BATCH]
-            ready = pool.map(lambda p: add_embedding(bedrock, p), group)
+            ready = pool.map(lambda p: add_embedding(bedrock, book["title"], p), group)
             collection.bulk_write([ReplaceOne({"_id": p["_id"]}, p, upsert=True) for p in ready])
             print(f"   {start + len(group)}/{len(new)}")
 
@@ -150,10 +152,11 @@ def main():
         print("\nThat was a dry run: nothing was sent.")
         return
 
-    bedrock, collection = clients.bedrock_client(), clients.passages_collection()
+    bedrock, database = clients.bedrock_client(), clients.database()
     for book, passages in ready:
         print(f"Storing {book['title']}")
-        store_book(bedrock, collection, book, passages)
+        store_book(bedrock, database, book, passages)
+    collection = database[config.PASSAGES]
     make_index(collection)
     print(f"Done! Nori's library holds {collection.count_documents({})} passages.")
 

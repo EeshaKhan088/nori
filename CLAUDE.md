@@ -36,6 +36,12 @@ Done:
   read and write any database. Its name is in Atlas under Database Access, and I saved the password.
 - Network access in Atlas allows my home address and also `0.0.0.0/0`, which means any address.
 - The code in `data_ingestion/` and `core_nori/` is written. There is no chat agent yet, only search.
+- Step 1 below is done: the project is on GitHub, with no `.env` or PDFs in it.
+- uv, the AWS CLI and MongoDB Compass are installed. `.env` is filled in, and `check_setup` says both
+  MongoDB and Bedrock are OK.
+- All three PDFs are ingested: 3 documents in `books`, 1119 in `passages`. Search works across them.
+- Scores seen so far: about 0.65 to 0.74 for good matches, 0.56 for a question about pizza. A real
+  answer once scored only 0.58, so a score alone can't decide whether Nori knows something.
 - Three books are in `books/`:
 
 | Book | File | Passages |
@@ -44,17 +50,17 @@ Done:
 | Biological Psychology (1st edition) | `Biological_Psychology.pdf` | 453 |
 | Neuroscience for Pre-Clinical Students | `Neuroscience_for_Pre-Clinical_Students.pdf` | 66 |
 
-Tested: all 17 tests pass, and the code reads all three PDFs well. An earlier version of the
+Tested: all 18 tests pass, and the code reads all three PDFs well. An earlier version of the
 ingestion worked with a practice MongoDB and pretend embeddings.
 
-**Not tested yet:** the real Atlas cluster, real Bedrock, and `read_website.py` on the live
-websites. Expect small surprises the first time each one runs.
+**The website books are on hold:** both sites answer 403 to `read_website.py`. Don't disguise the
+script as a browser. If we want these books later, look for a PDF download on their pages.
 
 ## Next steps, in order
 
-1. Put the project in a **private** GitHub repo: Source Control > Publish to GitHub. Before the first
+1. (Done) Put the project in a GitHub repo. I want it to be **public**: Source Control > Publish to GitHub. Before the first
    commit, check that `.env` and the PDFs are not in the list of files.
-2. Check for Python 3.11 or newer, make `.venv`, and install `requirements.txt`.
+2. Python 3.14 is installed. Install uv, then run `uv sync`.
 3. Copy `.env.example` to `.env` and fill in `MONGODB_URI` from Atlas (Connect > Drivers).
    Explain environment variables, `.env` and `.gitignore` here.
 4. Install the AWS CLI (2.32 or newer) and run `aws login`. The region is `us-east-1`.
@@ -62,9 +68,8 @@ websites. Expect small surprises the first time each one runs.
 5. `python -m data_ingestion.check_setup`
 6. `python -m data_ingestion.ingest --dry-run`, which is free and sends nothing.
 7. `python -m data_ingestion.ingest --book singh-neurobiology`, then try `core_nori.search`.
-8. `python -m data_ingestion.read_website` saves the last two books, On Becoming a Neuroscientist
-   and Drugs and Behavior. They only exist as websites. It takes about 10 minutes.
-9. Ingest the other four books.
+8. (On hold) The two website books, On Becoming a Neuroscientist and Drugs and Behavior.
+9. (Done) Ingest all three PDFs.
 10. Build the chat agent in `core_nori/`.
 
 Later: once everything runs from this computer, `0.0.0.0/0` can be removed from Atlas, which is
@@ -72,8 +77,12 @@ safer. Putting Nori online as a web page was discussed, but I haven't said yes t
 
 ## Choices we made, and why
 
+- **uv does everything for Python**: `uv sync` installs, `uv add` adds a package, and `uv run` goes in
+  front of every `python` command, including the ones above. No `pip` or `requirements.txt`.
 - **Everything runs on this computer from VS Code**, not in AWS CloudShell. An older version of Nori
   still exists in CloudShell (`~/neuro`). This project replaces it.
+- **Two collections:** `books` has one document per book (title, author, license, link), and each
+  document in `passages` points to its book with `book_id`. Search joins them with `$lookup`.
 - **MongoDB Atlas Free** stores the passages. Its limit is 512 MB, so ingestion stops at 450 MB.
 - **Titan Text Embeddings V2 with 512 numbers** turns text into meaning. Fewer numbers means more
   passages fit. Embedding the first book costs under one cent.

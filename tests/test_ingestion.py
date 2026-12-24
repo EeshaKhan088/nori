@@ -62,7 +62,20 @@ def test_long_text_without_spaces_still_finishes():
 
 
 def test_fingerprint_changes_with_the_text():
-    assert ingest.fingerprint({"text": "a"}) != ingest.fingerprint({"text": "b"})
+    assert ingest.fingerprint("T", {"text": "a"}) != ingest.fingerprint("T", {"text": "b"})
+
+
+def test_book_details_are_stored_once(tmp_path, monkeypatch):
+    (tmp_path / "b.md").write_text("# B\n\n## One\n" + "Neurons talk to each other. " * 10)
+    monkeypatch.setattr(ingest, "BOOKS", tmp_path)
+    details = {"title": "B", "author": "A", "license": "L", "url": "https://x.edu/"}
+    book = {"id": "my-book", "file": "b.md", **details}
+    assert ingest.make_book_card(book) == {"_id": "my-book", **details}
+    passages = ingest.make_passages(book)
+    assert passages
+    for passage in passages:
+        assert passage["book_id"] == "my-book"
+        assert set(passage) == {"_id", "book_id", "place", "text", "fingerprint"}
 
 
 def test_book_list_is_complete():

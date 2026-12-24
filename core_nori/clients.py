@@ -17,7 +17,7 @@ def bedrock_client():
     )
 
 
-def passages_collection():
-    """A collection is like a folder of documents. Ours holds book passages."""
+def database():
+    """Holds two collections, which are like folders of documents: passages and books."""
     client = MongoClient(config.mongodb_uri(), serverSelectionTimeoutMS=15000)
-    return client[config.DATABASE][config.COLLECTION]
+    return client[config.DATABASE]

@@ -18,10 +18,10 @@ def embed(bedrock, text):
     return json.loads(response["body"].read())["embedding"]
 
 
-def search(bedrock, collection, question, how_many=5):
+def search(bedrock, database, question, how_many=5):
     """Find the passages whose meaning is closest to the question."""
     return list(
-        collection.aggregate(
+        database[config.PASSAGES].aggregate(
             [
                 {
                     "$vectorSearch": {
@@ -32,15 +32,26 @@ def search(bedrock, collection, question, how_many=5):
                         "limit": how_many,
                     }
                 },
+                {"$set": {"score": {"$meta": "vectorSearchScore"}}},  # 1 is a perfect match
+                {
+                    # A passage only knows its book's id, so fetch that book's details.
+                    "$lookup": {
+                        "from": config.BOOKS,
+                        "localField": "book_id",
+                        "foreignField": "_id",
+                        "as": "book",
+                    }
+                },
+                {"$unwind": "$book"},  # $lookup gives a list; each passage has one book
                 {
                     "$project": {
                         "_id": 0,
-                        "title": 1,
-                        "author": 1,
+                        "title": "$book.title",
+                        "author": "$book.author",
+                        "url": "$book.url",
                         "place": 1,
-                        "url": 1,
                         "text": 1,
-                        "score": {"$meta": "vectorSearchScore"},  # 1 is a perfect match
+                        "score": 1,
                     }
                 },
             ]
@@ -52,7 +63,7 @@ def main():
     question = " ".join(sys.argv[1:])
     if not question:
         raise SystemExit('Add a question, like: python -m core_nori.search "what is dopamine?"')
-    found = search(clients.bedrock_client(), clients.passages_collection(), question)
+    found = search(clients.bedrock_client(), clients.database(), question)
     if not found:
         raise SystemExit("Nothing found. Have you run the ingestion yet?")
     for match in found:

@@ -21,12 +21,10 @@ books/       ->  data_ingestion  ->  MongoDB Atlas  ->  core_nori  ->  answers
 
 ## Setup (Mac)
 
-You need Python 3.11 or newer, Git, and the AWS CLI 2.32 or newer.
+You need [uv](https://docs.astral.sh/uv/), Python 3.11 or newer, Git, and the AWS CLI 2.32 or newer.
 
 ```
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+uv sync
 cp .env.example .env
 ```
 
@@ -39,12 +37,12 @@ cp .env.example .env
 ## Run it
 
 ```
-python -m data_ingestion.read_website             save the website books, about 10 minutes
-python -m data_ingestion.check_setup              can we reach MongoDB and Bedrock?
-python -m data_ingestion.ingest --dry-run         read and count only, free
-python -m data_ingestion.ingest                   put the books into MongoDB
-python -m core_nori.search "why do neurons fire?" try a search
-python -m pytest                                  run the tests
+uv run python -m data_ingestion.read_website             save the website books, about 10 minutes
+uv run python -m data_ingestion.check_setup              can we reach MongoDB and Bedrock?
+uv run python -m data_ingestion.ingest --dry-run         read and count only, free
+uv run python -m data_ingestion.ingest                   put the books into MongoDB
+uv run python -m core_nori.search "why do neurons fire?" try a search
+uv run python -m pytest                                  run the tests
 ```
 
 ## Secrets

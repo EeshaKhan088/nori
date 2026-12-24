@@ -16,7 +16,8 @@ EMBED_SIZE = 512  # numbers per passage; fewer means more passages fit for free
 
 # Where the passages live in MongoDB.
 DATABASE = "nori"
-COLLECTION = "passages"
+PASSAGES = "passages"  # one document per passage
+BOOKS = "books"  # one document per book: title, author, license, link
 INDEX = "by_meaning"  # the index that lets MongoDB search by meaning
 
 

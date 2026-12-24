@@ -11,7 +11,7 @@ from core_nori import clients, config, search
 
 def check_mongodb():
     try:
-        clients.passages_collection().database.command("ping")
+        clients.database().command("ping")
     except PyMongoError as error:
         if "auth" in str(error).lower():
             return "the user name or password in .env is wrong."
