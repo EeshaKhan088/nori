@@ -34,7 +34,8 @@ Done:
 
 - MongoDB Atlas: a free cluster called `Nori` in `Project 0`. There is one database user, which can
   read and write any database. Its name is in Atlas under Database Access, and I saved the password.
-- Network access in Atlas allows my home address and also `0.0.0.0/0`, which means any address.
+- Network access in Atlas allows only my home address. If Nori can't reach MongoDB, add the current
+  address under Network Access.
 - The code in `data_ingestion/` and `core_nori/` is written. There is no chat agent yet, only search.
 - Step 1 below is done: the project is on GitHub, with no `.env` or PDFs in it.
 - uv, the AWS CLI and MongoDB Compass are installed. `.env` is filled in, and `check_setup` says both
@@ -72,8 +73,7 @@ script as a browser. If we want these books later, look for a PDF download on th
 9. (Done) Ingest all three PDFs.
 10. Build the chat agent in `core_nori/`.
 
-Later: once everything runs from this computer, `0.0.0.0/0` can be removed from Atlas, which is
-safer. Putting Nori online as a web page was discussed, but I haven't said yes to it.
+Later: putting Nori online as a web page was discussed, but I haven't said yes to it.
 
 ## Choices we made, and why
 
